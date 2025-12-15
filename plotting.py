@@ -1,7 +1,6 @@
 # plotting.py
 import matplotlib.pyplot as plt
 
-
 def plot_backlog(backlog_df, outpath, title=None):
     plt.figure(figsize=(10, 4))
     plt.plot(backlog_df['time'], backlog_df['backlog_total'], label='Total backlog')
@@ -15,7 +14,6 @@ def plot_backlog(backlog_df, outpath, title=None):
     plt.tight_layout()
     plt.savefig(outpath)
     plt.close()
-
 
 def plot_waiting_hist(df_bugs, outpath, title=None):
     if df_bugs.empty:
@@ -32,7 +30,6 @@ def plot_waiting_hist(df_bugs, outpath, title=None):
     plt.savefig(outpath)
     plt.close()
 
-
 def plot_utilization(util_map, outpath):
     devs = list(util_map.keys())
     utils = [util_map[d] for d in devs]
@@ -48,7 +45,6 @@ def plot_utilization(util_map, outpath):
     plt.tight_layout()
     plt.savefig(outpath)
     plt.close()
-
 
 def plot_comparison_backlog(multi_backlogs, outpath, title=None):
     plt.figure(figsize=(10, 5))

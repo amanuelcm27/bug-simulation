@@ -9,7 +9,6 @@ from plotting import (
     plot_utilization, plot_comparison_backlog
 )
 
-
 def main():
     ensure_dir(RESULTS_DIR)
 
@@ -20,12 +19,11 @@ def main():
     for dev_count in SCENARIOS:
         print(f"\nRunning simulation with {dev_count} developer(s)...")
         res = run_simulation(
-            arrival_rate_per_day=ARRIVAL_RATE_PER_DAY,
-            mean_service_hours=MEAN_SERVICE_HOURS,
+            mean_service_hours=MEAN_SERVICE_DAYS * 24,
             num_devs=dev_count,
-            sim_time_hours=SIM_TIME,
-            sample_interval_hours=SAMPLE_INTERVAL_HOURS,
-            seed=RANDOM_SEED + dev_count
+            sim_time_hours=SIM_DAYS * 24,   # run in hours since env.now is hours
+            sample_interval_hours=SAMPLE_INTERVAL_DAYS * 24,
+            seed=RANDOM_SEED 
         )
 
         # Save raw data
@@ -56,9 +54,11 @@ def main():
 
     # Final comparison plots
     plot_utilization(utilization_map, os.path.join(RESULTS_DIR, "utilization_comparison.png"))
-    plot_comparison_backlog(multi_backlogs,
-                            os.path.join(RESULTS_DIR, "comparison_backlog.png"),
-                            title=f"Backlog Comparison (λ={ARRIVAL_RATE_PER_DAY}/day, μ={1/MEAN_SERVICE_HOURS:.1f}/h)")
+    plot_comparison_backlog(
+    multi_backlogs,
+    os.path.join(RESULTS_DIR, "comparison_backlog.png"),
+    title=f"Backlog Comparison (μ={1/(MEAN_SERVICE_DAYS*24):.1f}/h)"
+)
 
     # Summary + all raw data
     pd.DataFrame(summary_rows).to_csv(os.path.join(RESULTS_DIR, "summary.csv"), index=False)

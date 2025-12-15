@@ -1,13 +1,23 @@
-# processes.py
 from model import *
+from helpers import get_lambda_for_day
+import config
+import math   # added for lognormal parameter calculation
 
-def bug_arrival(env, arrival_rate_per_hour, queue, stats, rng):
+def bug_arrival(env, queue, stats, rng):
     bug_id = 0
     while True:
-        if arrival_rate_per_hour <= 0:
+        # Convert simulation time (in hours) to day index
+        current_day = int(env.now // 24)
+        lam = get_lambda_for_day(current_day)
+
+        if lam <= 0:
             return
-        interarrival = rng.exponential(1.0 / arrival_rate_per_hour)
-        yield env.timeout(interarrival)
+
+        # Interarrival time is sampled in days, then converted to hours for SimPy
+        interarrival_days = rng.exponential(1.0 / lam)
+        interarrival_hours = interarrival_days * 24
+        yield env.timeout(interarrival_hours)
+
         bug_id += 1
         bug = Bug(bug_id, env.now)
         queue.put(bug)
@@ -21,7 +31,15 @@ def developer_worker(env, name, queue, stats, rng, mean_service_hours):
             continue
 
         bug.start = env.now
-        service_time = rng.exponential(mean_service_hours)
+
+        # --- UPDATED: use lognormal distribution for service times ---
+        # Lognormal parameters:
+        # mean_service_hours ≈ 2 hours (0.083 days)
+        # sigma controls skew (fatness of tail). 0.9 is a good starting point.
+        sigma = 0.9
+        mu = math.log(mean_service_hours) - (sigma**2) / 2
+        service_time = rng.lognormal(mu, sigma)
+
         bug.service_time = service_time
 
         stats['in_service_count'] += 1

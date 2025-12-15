@@ -1,19 +1,15 @@
-# simulation.py
 import simpy
 import pandas as pd
 import numpy as np
 from model import BugQueue
 from processes import bug_arrival, developer_worker, sample_backlog
 
-
-def run_simulation(arrival_rate_per_day,
-                   mean_service_hours,
+def run_simulation(mean_service_hours,
                    num_devs,
                    sim_time_hours,
-                   sample_interval_hours=1.0,
+                   sample_interval_hours=24.0,   # now sampling daily by default
                    seed=None):
     rng = np.random.default_rng(seed)
-    arrival_rate_per_hour = arrival_rate_per_day / 24.0
 
     env = simpy.Environment()
     queue = BugQueue(env)
@@ -26,7 +22,7 @@ def run_simulation(arrival_rate_per_day,
     backlog_time_series = []
 
     # Start processes
-    env.process(bug_arrival(env, arrival_rate_per_hour, queue, stats, rng))
+    env.process(bug_arrival(env, queue, stats, rng))
     for i in range(num_devs):
         env.process(developer_worker(env, f"dev{i+1}", queue, stats, rng, mean_service_hours))
     env.process(sample_backlog(env, queue, stats, sample_interval_hours, backlog_time_series))
